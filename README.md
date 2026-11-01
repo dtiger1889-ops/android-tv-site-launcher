@@ -13,6 +13,12 @@ This repo contains two things:
 
 Tested on an NVIDIA Shield TV Pro (2019, Android 11) in September 2026.
 
+## Start here
+
+This is an app source project plus setup guides, not an agent skill. Start with the debugging guide, then build and install the button using the steps below. You need a compatible TV, a PC with the Android toolchain, and access to the site you want it to open. Success is a home-screen button that opens that site full screen; the site itself remains a separate service.
+
+If an agent helps, ask: "Read the setup guides and check the build requirements. Propose the launch URL and button label. Do not connect to my TV, change debugging settings or install apps until I approve." That agent needs local build tools and, for deployment, authorized ADB access. The tested TV is listed above; other devices and agent products have not thereby been verified.
+
 ## Steps
 
 | Step | Guide |
@@ -48,6 +54,10 @@ These are read from the page's own URL parser:
 - `#o=earth&tour=grand` starts the grand tour at Earth.
 - `?flags=-live,-planes,-launches` switches off the live satellite, aircraft and launch overlays for that visit. These parameters go before the `#`.
 - In the page, **G** toggles glow and **V** changes the detail level.
+
+## Help
+
+For setup questions or errors, [open an issue](https://github.com/dtiger1889-ops/android-tv-site-launcher/issues) with the relevant versions and a redacted error description.
 
 ## License
 
