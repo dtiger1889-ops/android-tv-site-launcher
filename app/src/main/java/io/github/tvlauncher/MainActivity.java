@@ -22,6 +22,8 @@ public class MainActivity extends Activity {
 
     private GeckoSession session;
     private GeckoView view;
+    // The delayed first tap, kept so leaving the app can cancel it before it fires.
+    private final Runnable pendingTap = this::tapEdge;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,7 +48,9 @@ public class MainActivity extends Activity {
         session.setProgressDelegate(new GeckoSession.ProgressDelegate() {
             @Override
             public void onPageStop(GeckoSession s, boolean success) {
-                if (success) view.postDelayed(MainActivity.this::tapEdge, 4000);
+                if (!success || isFinishing()) return;
+                view.removeCallbacks(pendingTap); // one tap per load, never a stack of them
+                view.postDelayed(pendingTap, 4000);
             }
         });
         session.open(runtime);
@@ -60,6 +64,7 @@ public class MainActivity extends Activity {
     }
 
     private void tapEdge() {
+        if (isFinishing() || view.getWidth() < 8 || view.getHeight() < 1) return; // closed, or not laid out yet
         float x = view.getWidth() - 4f, y = view.getHeight() / 2f;
         long down = SystemClock.uptimeMillis();
         for (int action : new int[] { MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP }) {
@@ -79,12 +84,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+        if (view != null) view.removeCallbacks(pendingTap);
         finish();
     }
 
     @Override
     protected void onDestroy() {
-        session.close();
+        if (view != null) view.removeCallbacks(pendingTap);
+        if (session != null) session.close();
         super.onDestroy();
     }
 }
